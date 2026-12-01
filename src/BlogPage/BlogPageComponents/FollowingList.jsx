@@ -11,34 +11,7 @@ function FollowingList(onFilterChosen) {
   return (
       <div id="following">
           <h1 id="followingTitle">FollowingList</h1>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
-          <FollowingCard/>
+          
       </div>
   )
 }

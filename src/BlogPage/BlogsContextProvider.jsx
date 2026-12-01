@@ -9,7 +9,7 @@ async function responseError(res, fallback) {
 
 function BlogsContextProvider({ children }) {
     const [blogs, setBlogs] = useState([]);
-    const [following] = useState([]);
+    const [following, setFollowing] = useState([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [saving, setSaving] = useState(false);
