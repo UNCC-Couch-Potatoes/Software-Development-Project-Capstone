@@ -21,6 +21,19 @@
     background: #41414e;
     color: white;
 }
+#followButton:hover {
+    background:  #5c5f72;;
+}
+
+#followingButton { 
+    height: fit-content;
+    background: #703ae5;
+    color: white;
+}
+
+#followingButton:hover {
+    background: #bc2f34;
+}
 
 .profilePicture { 
     border: solid;

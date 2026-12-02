@@ -8,7 +8,7 @@ function PostList({
     userFiltered = null,
     showCreatePost
   }) {
-  const { blogs: posts, loading, loadError } = useBlogs();
+  const { blogs: posts, loading, loadError, filterId } = useBlogs();
   const postsData = userFiltered == null ? posts
     : posts.filter((post) => String(post.userId) === String(userFiltered));
 
@@ -29,13 +29,22 @@ function PostList({
       {loadError && <p role="alert">{loadError}</p>}
       {!loading && !loadError && postsData.length === 0 && <p>No posts yet.</p>}
       {/* Populate with posts and ID */}
-      {postsData.map((post) => (
+      {filterId === -1? postsData.map((post) => (
           <div className='postListing' key={post.blogId}>
             <BlogPost 
               post = {post}
             />
           </div>
-        ))}
+        ))
+        :
+        //If filter is active run the posts through the filter key instead instead
+        postsData.map((post) => post.userId === filterId? (
+          <div className='postListing' key={post.blogId}>
+            <BlogPost 
+              post = {post}
+            />
+          </div>
+        ): (<></>))}
     </div>
   )
 }

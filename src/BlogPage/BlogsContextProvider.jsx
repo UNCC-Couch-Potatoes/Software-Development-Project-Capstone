@@ -10,10 +10,12 @@ async function responseError(res, fallback) {
 function BlogsContextProvider({ children }) {
     const [blogs, setBlogs] = useState([]);
     const [following, setFollowing] = useState([]);
+    const [loadingFollowing, setLoadingFollowing] = useState(true);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [saving, setSaving] = useState(false);
     const [userId, setUserId] = useState(null);
+    const [filterId, setFilterId] = useState(-1);
     const savingRef = useRef(false);
     const createdBlogs = useRef(new Map());
 
@@ -27,6 +29,7 @@ function BlogsContextProvider({ children }) {
      return () => { cancelled = true; };
     }, []);
 
+    //Load blogs using an async function
     useEffect(() => {
         const controller = new AbortController();
         async function loadBlogs() {
@@ -50,7 +53,87 @@ function BlogsContextProvider({ children }) {
         loadBlogs();
         return () => controller.abort();
     }, []);
+    
+    function updateFollowingList(newFollowingList) {
+        setFollowing(newFollowingList);
+        //setFollowing(following.sort((a, b) => a - b));
+        console.log("Updated Following List: " +  following);
+        //setLoadingFollowing(false);
+    }
 
+    //Load in Following List
+    useEffect(() => {
+        setLoadingFollowing(true);
+
+        const controller = new AbortController();
+        async function loadFollowing() {
+            try {
+                const res = await fetch('/api/followers/following', {
+                    credentials: 'include', signal: controller.signal
+                });
+
+                if (!res.ok) throw new Error(await responseError(res, 'Unable to load following'));
+                const data = await res.json();
+                if (!controller.signal.aborted) {
+                    //const merged = new Map(data.map((followed) => [followed]));
+                    //createdBlogs.current.forEach((blog, id) => merged.set(id, blog));
+                    updateFollowingList(data);
+                }
+            } catch (err) {
+                if (!controller.signal.aborted) setLoadError(err.message);
+            } finally {
+                if (!controller.signal.aborted) setLoadingFollowing(false);
+            }
+        }
+        loadFollowing();
+        return () => controller.abort();
+    }, []);
+    
+    async function followUser(userFollowing){
+        setLoadingFollowing(true);
+        try {
+            console.log("User: " + userId + " making follow to User: " + userFollowing);
+            const res = await fetch(`/api/followers/follow/${userFollowing}`, {
+                method: 'POST',
+                credentials: 'include', 
+                headers: { 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) throw new Error(await responseError(res, 'Failed to follow user'));
+            updateFollowingList((current) => current.concat(userFollowing));
+        }
+        catch (err) {
+            if (err.message === 'Failed to fetch') {
+                throw new Error('Unable to reach the server. Please try again.');
+            }
+            throw err;
+        }
+        finally{
+            setLoadingFollowing(false);
+        }
+    }
+
+    async function unfollowUser(userUnfollowing){
+        setLoadingFollowing(true);
+        try {
+            console.log("User: " + userId + " making unfollow to User: " + userUnfollowing);
+            const res = await fetch(`/api/followers/follow/${userUnfollowing}`, {
+                method: 'DELETE',
+                credentials: 'include', 
+                headers: { 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) throw new Error(await responseError(res, 'Failed to unfollow user'));
+            updateFollowingList((current) => current.filter((followingList) => followingList !== userUnfollowing));
+        }
+        catch (err) {
+            if (err.message === 'Failed to fetch') {
+                throw new Error('Unable to reach the server. Please try again.');
+            }
+            throw err;
+        }
+        finally{
+            setLoadingFollowing(false);
+        }
+    }
     async function saveBlog({ blogTitle, blogContent }) {
         if (savingRef.current) throw new Error('A post is already being saved.');
         const body = {
@@ -60,7 +143,7 @@ function BlogsContextProvider({ children }) {
             userId: userId
         };
 
-        console.log(body.datePosted);
+        //console.log(body.datePosted);
         
         if (!body.blogTitle || !body.blogContent) throw new Error('Please fill out all fields.');
         if (body.blogTitle.length > 50) throw new Error('Title must be 1 to 50 characters.');
@@ -90,7 +173,7 @@ function BlogsContextProvider({ children }) {
     }
 
     return (
-        <BlogsContext.Provider value={{ blogs, following, saveBlog, loading, loadError, saving }}>
+        <BlogsContext.Provider value={{ blogs, following, saveBlog, followUser, unfollowUser, filterId, setFilterId, loadingFollowing, setLoadingFollowing, loading, loadError, saving, userId}}>
             {children}
         </BlogsContext.Provider>
     );

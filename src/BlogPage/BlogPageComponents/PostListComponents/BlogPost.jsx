@@ -17,8 +17,8 @@ function BlogPost({post}) {
   const header = post?.blogTitle || '';
   const content = post?.blogContent || '';
 
-  console.log(post.userId)
-  console.log(date);
+  //console.log(post.userId)
+  //console.log(date);
 
   //Get User Data for this post 
   useEffect(() => {
@@ -35,7 +35,7 @@ function BlogPost({post}) {
                 setName(`${data.firstName} ${data.lastName}`);
 
                 //check the pfp soruce first before setting it, ensure it is valid
-                console.log(data.profilePicture);
+                //console.log(data.profilePicture);
                 if (data.profilePicture != null) setPfpSource(data.profilePicture);
             }
         } catch (err) {
@@ -54,7 +54,7 @@ function BlogPost({post}) {
           <>
             <Top
               className="Top"
-              id = {post.blogId}
+              userId = {post.userId}
               author = {name}
               date = {date}
               pfpSource = {pfpSource}
