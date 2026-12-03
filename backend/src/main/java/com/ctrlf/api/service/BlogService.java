@@ -66,10 +66,25 @@ public class BlogService {
         if (!userId.equals(blog.getUserId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the person who posted this blog can delete it.");
         }
-        repository.deleteLikesByBlogId(id);
+
+        /*!! These were causing errors as I beleive theres a lack of table in the database for likes. !!*/
+        //repository.deleteLikesByBlogId(id);
         threadRepository.deleteByBlogId(id);
         commentRepository.deleteByBlogId(id);
         repository.delete(blog);
+    }
+
+    @Transactional 
+    public BlogResponse update(Long id, Long userId, BlogRequest body) { 
+       Blog blog = repository.findById(id).orElseThrow(() ->
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Blog not found."));
+        if (!userId.equals(blog.getUserId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the person who posted this blog can delete it.");
+        }
+
+        blog.update(cleanTitle(body.blogTitle()), cleanContent(body.blogContent()));
+        Blog saved = repository.save(blog);
+        return BlogResponse.from(saved);
     }
 
     private String cleanTitle(String title) {

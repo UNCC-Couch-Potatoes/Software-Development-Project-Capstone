@@ -54,6 +54,7 @@ function BlogPost({post}) {
           <>
             <Top
               className="Top"
+              blogId = {post.blogId}
               userId = {post.userId}
               author = {name}
               date = {date}

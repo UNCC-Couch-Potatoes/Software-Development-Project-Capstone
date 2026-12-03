@@ -1,9 +1,21 @@
 .topContainer{
     display: flex;
     margin: 4px;
+    justify-content: space-between;
     align-items: center;
     gap: 10px;
     color: #c9c5ff;
+}
+
+.leftItem{
+    margin: 4px;
+    gap: 10px;
+    display: flex;
+    justify-self: flex-start;
+}
+
+.rightItem{
+    justify-self: flex-end;
 }
 
 .postInfo {
@@ -34,6 +46,7 @@
 #followingButton:hover {
     background: #bc2f34;
 }
+
 
 .profilePicture { 
     border: solid;

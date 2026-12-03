@@ -50,6 +50,11 @@ public class Blog {
         this.userId = userId;
     }
 
+    public void update(String blogTitle, String blogContent) {
+        this.blogTitle = blogTitle;
+        this.blogContent = blogContent;
+    }
+
     public Long getBlogId() { return blogId; }
     public String getBlogTitle() { return blogTitle; }
     public String getBlogContent() { return blogContent; }

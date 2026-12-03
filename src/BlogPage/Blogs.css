@@ -17,3 +17,17 @@ input.button {
 input.button:hover {
     background: #555b66;
 }
+
+/*Class many components will use.*/
+.pop-up-container {
+    z-index: 10000;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

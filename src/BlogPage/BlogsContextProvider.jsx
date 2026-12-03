@@ -134,6 +134,7 @@ function BlogsContextProvider({ children }) {
             setLoadingFollowing(false);
         }
     }
+
     async function saveBlog({ blogTitle, blogContent }) {
         if (savingRef.current) throw new Error('A post is already being saved.');
         const body = {
@@ -172,8 +173,66 @@ function BlogsContextProvider({ children }) {
         }
     }
 
+    async function updateBlog({ blogId, blogTitle, blogContent }) {
+        if (savingRef.current) throw new Error('A post is already being saved.');
+        const body = {
+            blogTitle: String(blogTitle || '').trim(),
+            blogContent: String(blogContent || '').trim(),
+            userId: userId
+        };
+
+        //console.log(body.datePosted);
+        
+        if (!body.blogTitle || !body.blogContent) throw new Error('Please fill out all fields.');
+        if (body.blogTitle.length > 50) throw new Error('Title must be 1 to 50 characters.');
+        savingRef.current = true;
+        setSaving(true);
+        try {
+            const res = await fetch(`/api/blogs/${blogId}`, {
+                method: 'PUT',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (!res.ok) throw new Error(await responseError(res, 'Unable to create post'));
+            const newBlog = await res.json();
+            createdBlogs.current.set(newBlog.blogId, newBlog);
+            setBlogs((current) => [newBlog, ...current.filter((blog) => blog.blogId !== newBlog.blogId)]);
+            return newBlog;
+        } catch (err) {
+            if (err.message === 'Failed to fetch') {
+                throw new Error('Unable to reach the server. Please try again.');
+            }
+            throw err;
+        } finally {
+            savingRef.current = false;
+            setSaving(false);
+        }
+    }
+
+    async function deleteBlog(blogId) {
+        try {
+            const res = await fetch(`/api/blogs/${blogId}`, {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) throw new Error(await responseError(res, 'Unable to delete post'));
+            createdBlogs.current.delete(blogId);
+            setBlogs((current) => current.filter((blog) => blog.blogId !== blogId));
+        }
+        catch (err) {
+            if (err.message === 'Failed to fetch') {
+                throw new Error('Unable to reach the server. Please try again.');
+            }
+            throw err;
+        }
+    }
+
     return (
-        <BlogsContext.Provider value={{ blogs, following, saveBlog, followUser, unfollowUser, filterId, setFilterId, loadingFollowing, setLoadingFollowing, loading, loadError, saving, userId}}>
+        <BlogsContext.Provider value={{ blogs, following,
+            saveBlog, updateBlog, deleteBlog, followUser, unfollowUser, 
+            filterId, setFilterId, loadingFollowing, setLoadingFollowing, loading, loadError, saving, userId}}>
             {children}
         </BlogsContext.Provider>
     );

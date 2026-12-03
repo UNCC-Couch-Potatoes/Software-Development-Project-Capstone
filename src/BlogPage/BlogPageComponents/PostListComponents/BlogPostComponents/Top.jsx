@@ -3,8 +3,9 @@ import './Top.css'
 import { BlogsContext } from '../../../BlogsContext';
 import { useState } from 'react';
 import { useBlogs } from '../../../BlogsContext';
+import BlogSettings from './TopComponents/BlogSettings';
 
-export default function Top({userId, author, date, pfpSource}) {
+export default function Top({blogId, userId, author, date, pfpSource}) {
   //console.log(userId);
   const {userId: currentUserId, followUser, unfollowUser, following, filterId, setFilterId} = useBlogs();
 
@@ -51,36 +52,42 @@ export default function Top({userId, author, date, pfpSource}) {
 
   return (
     <div className="topContainer">
-      <img className ="profilePicture" 
-        src = {pfpSource}
-        alt = "Profile Picture"
-      /> 
-      <div className="postInfo">
-        <p className='authorName'>{author}</p>
-        <p className='datePosted'>{simplyfyDate(date)}</p>
+      <div className = "leftItem">
+        <img className ="profilePicture" 
+          src = {pfpSource}
+          alt = "Profile Picture"
+        /> 
+        <div className="postInfo">
+          <p className='authorName'>{author}</p>
+          <p className='datePosted'>{simplyfyDate(date)}</p>
+        </div>
       </div>
       {/*Here we check if the userId matches with the session id,
        if not then we check if following is true or not, this effect the button that will be displayed*/}
-      {(userId === currentUserId)? (<></>) : !(following.indexOf(userId) > -1)? (
-          <input 
-          type="button" 
-          className='button'
-          id="followButton" 
-          value="Follow"
-          onClick={performFollow}
-          />
-        ) : (
-          <input 
-          type="button" 
-          className='button'
-          id="followingButton" 
-          value={followButtonValue}
-          onMouseOver={followButtonValueToUnfollow}
-          onMouseOut={followButtonValueToFollowing}
-          onClick={performUnfollow}
-          />
-        )
-      }
+      <div className="rightItem">
+        {(userId === currentUserId)? (
+            <BlogSettings blogId={blogId}/>
+          ) : !(following.indexOf(userId) > -1)? (
+            <input 
+            type="button" 
+            className='button'
+            id="followButton" 
+            value="Follow"
+            onClick={performFollow}
+            />
+          ) : (
+            <input 
+            type="button" 
+            className='button'
+            id="followingButton" 
+            value={followButtonValue}
+            onMouseOver={followButtonValueToUnfollow}
+            onMouseOut={followButtonValueToFollowing}
+            onClick={performUnfollow}
+            />
+          )
+        }
+      </div>
     </div>
   )
 }
