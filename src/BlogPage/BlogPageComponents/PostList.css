@@ -9,6 +9,7 @@
     height: 100vh;
     bottom: 10px;
     overflow: scroll;
+    overflow-x: hidden;
     scrollbar-color: #594e6c #37374200;
 }
 

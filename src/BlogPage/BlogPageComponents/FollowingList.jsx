@@ -13,8 +13,9 @@ function FollowingList(onFilterChosen) {
   };
 
   return (
+    <div>
+      <h1 id="followingTitle">Following</h1>
       <div id="following">
-          <h1 id="followingTitle">FollowingList</h1>
           {/* Populate following list with following cards */}
           {loadingFollowing ? (
             <p>Loading following...</p>
@@ -27,6 +28,7 @@ function FollowingList(onFilterChosen) {
           )}
           
       </div>
+    </div>
   )
 }
 
