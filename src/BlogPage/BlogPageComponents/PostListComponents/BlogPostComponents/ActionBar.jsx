@@ -5,10 +5,10 @@ import './ActionBar.css'
 function ActionBar({postData}) {
   return (
     <div className='ActionBar'> 
-        <LikeButton
+        {/*<LikeButton
              className='LikeButton'
              postData = {postData}
-         />
+         />*/}
     </div>
   )
 }

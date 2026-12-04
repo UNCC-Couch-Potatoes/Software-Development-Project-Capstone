@@ -1,4 +1,24 @@
-/* Blogs redesign: shell, hero, layout */
+/* ===== Shared styles from main (Bryan) ===== */
+
+input.button:hover {
+  background: #555b66;
+}
+
+/* Class many components will use. */
+.pop-up-container {
+  z-index: 10000;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ===== Blogs redesign: shell, hero, layout ===== */
 
 .blog-shell {
   max-width: 1200px;
@@ -131,7 +151,8 @@
     max-height: none;
   }
 }
-/* ===== Blogs redesign: keep old sections inside the new layout ===== */
+
+/* ===== Blogs redesign: keep older sections inside the new layout ===== */
 
 .blog-shell,
 .blog-shell * {
@@ -143,7 +164,6 @@
   overflow-x: hidden;
 }
 
-/* Stop the old post list from being wider than its column */
 .blog-feed > *,
 .blog-feed > * > * {
   width: 100% !important;
@@ -153,7 +173,6 @@
   margin-right: 0 !important;
 }
 
-/* Same for the following list */
 .blog-sidebar > div,
 .blog-sidebar > div > * {
   width: 100% !important;

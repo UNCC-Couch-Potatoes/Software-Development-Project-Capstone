@@ -2,7 +2,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    background-color: #202029;
+    background-color: rgb(23, 18, 29);
     border-right: 1px solid #9999b0;
     width: 20vw;
     height: 100vh;
@@ -13,9 +13,11 @@
 }
 
 #followingTitle { 
-    background-color: #24242d;
+    background-color: #1c1c24;
+    color: white;
     margin: 0px 0px 8px 0px;
     overflow: hidden;
+    text-align: center;
     text-overflow:clip;
     width: 100%;
 }

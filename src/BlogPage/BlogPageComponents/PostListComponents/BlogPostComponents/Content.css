@@ -1,3 +1,11 @@
 .Content { 
     color:white;
 }
+
+.Header{
+    overflow-wrap: break-word;    
+}
+
+.BlogParagraph{
+    overflow-wrap: break-word; 
+}
