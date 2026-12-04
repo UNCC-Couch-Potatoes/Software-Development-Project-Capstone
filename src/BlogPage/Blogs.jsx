@@ -9,19 +9,9 @@ import BlogsContextProvider from './BlogsContextProvider.jsx';
 
 function Blogs() {
     const [createPostVisible, setCreatePostVisible] = useState(false);
-    const [userFilteredID, setUserFilteredID] = useState(null);
 
-    const handleFilter = (userID) => {
-        setUserFilteredID(userID);
-    };
-
-    const showCreatePost = () => {
-        setCreatePostVisible(true);
-    };
-
-    const hideCreatePost = () => {
-        setCreatePostVisible(false);
-    };
+    const showCreatePost = () => setCreatePostVisible(true);
+    const hideCreatePost = () => setCreatePostVisible(false);
 
     return (
         <BlogsContextProvider>
@@ -54,24 +44,12 @@ function Blogs() {
                 <div id="blog-page">
                     <aside className="blog-sidebar">
                         <h2>Following</h2>
-                        <p>Pick someone to see only their posts.</p>
-                        <FollowingList onFilterChosen={handleFilter} />
-                        {userFilteredID !== null && (
-                            <button
-                                type="button"
-                                className="blog-clear"
-                                onClick={() => handleFilter(null)}
-                            >
-                                Show everyone
-                            </button>
-                        )}
+                        <p>Click someone to see only their posts. Click again to show everyone.</p>
+                        <FollowingList />
                     </aside>
 
                     <main className="blog-feed">
-                        <PostList
-                            userFiltered={userFilteredID}
-                            showCreatePost={showCreatePost}
-                        />
+                        <PostList showCreatePost={showCreatePost} />
                     </main>
                 </div>
             </div>

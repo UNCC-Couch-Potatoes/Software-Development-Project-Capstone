@@ -3,12 +3,8 @@ import './FollowingList.css';
 import FollowingCard from './FollowListComponents/FollowingCard';
 import { useBlogs } from '../BlogsContext';
 
-function FollowingList({ onFilterChosen }) {
+function FollowingList() {
   const { following, loadingFollowing } = useBlogs();
-
-  const handleFilterClick = (userID) => {
-    if (onFilterChosen) onFilterChosen(userID);
-  };
 
   return (
     <div>
@@ -21,18 +17,7 @@ function FollowingList({ onFilterChosen }) {
           </p>
         ) : (
           following.map((followedUserId) => (
-            <div
-              key={followedUserId}
-              className="following-click"
-              role="button"
-              tabIndex={0}
-              onClick={() => handleFilterClick(followedUserId)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleFilterClick(followedUserId);
-              }}
-            >
-              <FollowingCard userId={followedUserId} />
-            </div>
+            <FollowingCard key={followedUserId} userId={followedUserId} />
           ))
         )}
       </div>
