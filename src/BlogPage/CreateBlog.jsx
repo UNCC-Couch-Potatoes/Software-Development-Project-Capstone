@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import './CreateBlog.css'
 import { useBlogs } from './BlogsContext.js';
+import PopUpContainer from './PopUpContainer.jsx';
 
 function CreateBlog({closeCreateBlog}) {
     const { saveBlog, saving } = useBlogs();
@@ -29,7 +30,7 @@ function CreateBlog({closeCreateBlog}) {
     }
     return (
         <div>
-            <div className="pop-up-container" onClick={() => { if (!saving) closeCreateBlog(); }}></div>
+            <PopUpContainer closeFunction={closeCreateBlog}/>
             <div id="blog-creation">
                 <form className="blog-form" onSubmit={handleSubmit}>
                     <div className="HeaderBar">

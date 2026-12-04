@@ -4,7 +4,7 @@ import './LikeButton.css'
 function LikeButton({postData}) {
   //Get the number likes in this array 
   const likeCount = postData.likes ?? postData.usersLiked?.length ?? 0;
-  console.log(likeCount);
+  //console.log(likeCount);
   return (
     <div className="LikeBox">
         <input 

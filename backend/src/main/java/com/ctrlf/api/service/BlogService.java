@@ -1,17 +1,21 @@
 package com.ctrlf.api.service;
 
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.ctrlf.api.dto.BlogRequest;
 import com.ctrlf.api.dto.BlogResponse;
+import com.ctrlf.api.entity.Blog;
 import com.ctrlf.api.repository.BlogRepository;
 import com.ctrlf.api.repository.CommentRepository;
 import com.ctrlf.api.repository.CommentThreadRepository;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.stereotype.Service;
-import org.springframework.http.HttpStatus;
-import com.ctrlf.api.dto.BlogRequest;
-import com.ctrlf.api.entity.Blog;  
-import java.util.List;
-import org.springframework.web.server.ResponseStatusException;
 
 
 @Service
@@ -41,7 +45,14 @@ public class BlogService {
 
     public BlogResponse create(Long userId, BlogRequest body) {
         //No likes currently as the feature does not work with current database.
-        Blog blog = new Blog(cleanTitle(body.blogTitle()), cleanContent(body.blogContent()), "", 0, 0, userId);
+        Blog blog = new Blog(cleanTitle(body.blogTitle()),
+            cleanContent(body.blogContent()),
+            LocalDateTime.ofInstant(body.datePosted(), ZoneOffset.UTC),
+            "",
+            0, 
+            0, 
+            body.userId()
+        );
         return BlogResponse.from(repository.save(blog));
     }
 
@@ -55,10 +66,25 @@ public class BlogService {
         if (!userId.equals(blog.getUserId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the person who posted this blog can delete it.");
         }
-        repository.deleteLikesByBlogId(id);
+
+        /*!! These were causing errors as I beleive theres a lack of table in the database for likes. !!*/
+        //repository.deleteLikesByBlogId(id);
         threadRepository.deleteByBlogId(id);
         commentRepository.deleteByBlogId(id);
         repository.delete(blog);
+    }
+
+    @Transactional 
+    public BlogResponse update(Long id, Long userId, BlogRequest body) { 
+       Blog blog = repository.findById(id).orElseThrow(() ->
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Blog not found."));
+        if (!userId.equals(blog.getUserId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the person who posted this blog can delete it.");
+        }
+
+        blog.update(cleanTitle(body.blogTitle()), cleanContent(body.blogContent()));
+        Blog saved = repository.save(blog);
+        return BlogResponse.from(saved);
     }
 
     private String cleanTitle(String title) {
@@ -78,4 +104,6 @@ public class BlogService {
 
         return newContent;
     }
+
+    
 }

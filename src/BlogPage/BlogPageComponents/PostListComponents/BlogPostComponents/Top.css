@@ -1,9 +1,21 @@
 .topContainer{
     display: flex;
     margin: 4px;
+    justify-content: space-between;
     align-items: center;
     gap: 10px;
     color: #c9c5ff;
+}
+
+.leftItem{
+    margin: 4px;
+    gap: 10px;
+    display: flex;
+    justify-self: flex-start;
+}
+
+.rightItem{
+    justify-self: flex-end;
 }
 
 .postInfo {
@@ -21,6 +33,20 @@
     background: #41414e;
     color: white;
 }
+#followButton:hover {
+    background:  #5c5f72;;
+}
+
+#followingButton { 
+    height: fit-content;
+    background: #703ae5;
+    color: white;
+}
+
+#followingButton:hover {
+    background: #bc2f34;
+}
+
 
 .profilePicture { 
     border: solid;
@@ -28,9 +54,15 @@
     border-radius: 100%;
     width: 3rem;
     height: 3rem;
+    object-fit: cover;
+    object-position: center;
 }
 
 .authorName{
     font-size: large;
     font-weight: bold;
+}
+
+.datePosted{
+    font-size: small;
 }

@@ -15,6 +15,22 @@
     background-color:#48515d;
 }
 
+.followingCardFiltered {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    gap: 4px;
+    height: 50px;
+    background-color: #564b5d;
+    border: 1px solid #9e8fb7;
+    border-radius: 5px;
+}
+
+.followingCardFiltered:hover {
+    background-color: #6e5f7c;
+}
+
 .profileIcon {
     border: solid;
     border-width: 1px;

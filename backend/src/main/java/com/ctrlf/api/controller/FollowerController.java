@@ -1,9 +1,7 @@
 package com.ctrlf.api.controller;
 
-import com.ctrlf.api.dto.FollowerResponse;
-import com.ctrlf.api.service.FollowerService;
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,6 +12,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.ctrlf.api.dto.FollowerResponse;
+import com.ctrlf.api.service.FollowerService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/followers")
@@ -28,7 +31,7 @@ public class FollowerController {
         }
         return userId;
     }
-
+    
     @GetMapping("/following")
     public List<Long> following(HttpServletRequest request) {
         return service.followingIds(currentUser(request));
