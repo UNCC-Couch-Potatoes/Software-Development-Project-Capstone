@@ -24,7 +24,7 @@ class BlogServiceDeleteTest {
     private final BlogRepository blogs = mock(BlogRepository.class);
     private final CommentRepository comments = mock(CommentRepository.class);
     private final CommentThreadRepository threads = mock(CommentThreadRepository.class);
-    private final BlogService service = new BlogService(blogs, comments, threads);
+    private final BlogService service = new BlogService(blogs, comments, threads, mock(NotificationService.class));
 
     @Test
     void deletesLikesRepliesCommentsThenBlog() {

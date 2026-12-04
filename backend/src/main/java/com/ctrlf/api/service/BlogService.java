@@ -23,12 +23,14 @@ public class BlogService {
     private final BlogRepository repository;
     private final CommentRepository commentRepository;
     private final CommentThreadRepository threadRepository;
+    private final NotificationService notifications;
 
     public BlogService(BlogRepository repository, CommentRepository commentRepository,
-            CommentThreadRepository threadRepository) {
+            CommentThreadRepository threadRepository, NotificationService notifications) {
         this.repository = repository;
         this.commentRepository = commentRepository;
         this.threadRepository = threadRepository;
+        this.notifications = notifications;
     }
 
     public Optional<BlogResponse> findById(Long id) {
@@ -51,9 +53,11 @@ public class BlogService {
             "",
             0, 
             0, 
-            body.userId()
+            userId
         );
-        return BlogResponse.from(repository.save(blog));
+        Blog saved = repository.save(blog);
+        notifications.postPublished(userId, saved.getBlogTitle(), "/blogs");
+        return BlogResponse.from(saved);
     }
 
     // Deletes the blog and everything under it: its likes, the replies on its comments,
