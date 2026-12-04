@@ -1,5 +1,97 @@
-/* ===== Shared styles from main (Bryan) ===== */
+/* Blogs redesign: posts area and following list */
 
+/* Hide the old Posts bar; the header button already creates posts */
+.blog-shell #postsTitle {
+  display: none;
+}
+
+/* Posts sit on the page background in a clean grid */
+.blog-shell #posts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  align-content: start;
+  justify-content: start;
+  width: 100% !important;
+  height: auto;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+}
+
+/* Following list: no black box, no extra scrollbar */
+.blog-shell #following {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.blog-shell .following-empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed #4f4b7a;
+  border-radius: 12px;
+  color: #a9a9b8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.blog-shell .following-click {
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.blog-shell .following-click:focus-visible {
+  outline: 2px solid #d2ceff;
+  outline-offset: 2px;
+}
+
+/* Following cards match the site */
+.blog-shell .followingCard,
+.blog-shell .followingCardFiltered {
+  height: auto;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid #4a4a5a;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.blog-shell .followingCard:hover {
+  border-color: #8a85c9;
+  background: rgba(137, 125, 255, 0.12);
+}
+
+.blog-shell .followingCardFiltered {
+  border-color: #dedbff;
+  background: rgba(137, 125, 255, 0.24);
+}
+
+.blog-shell .profileIcon {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #4f4b7a;
+}
+
+.blog-shell .userName {
+  height: auto;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Sidebar fits its content */
+.blog-sidebar {
+  max-height: none;
+  overflow: visible;
+}
 input.button:hover {
   background: #555b66;
 }
