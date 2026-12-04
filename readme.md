@@ -1,8 +1,7 @@
 # Title: CtrlF
 website link: https://ctrlf.info/
 
-## Local Development
-## Run everything with Docker
+## Local Development with Docker
 
 Install and start Docker Desktop (or Docker Engine with the Compose plugin).
 From the repository root, run:
@@ -45,6 +44,44 @@ on macOS/Linux, or `$env:APP_PORT=3001` before the command in PowerShell).
 For startup problems, run `docker compose ps` and `docker compose logs database backend frontend`.
 The default database passwords are for local development. Optional `MYSQL_PASSWORD`
 and `MYSQL_ROOT_PASSWORD` environment variables override them when creating a fresh volume.
+
+
+## AWS
+The application runs on an AWS EC2 instance using Docker Compose. The frontend serves the React application and handles API requests to the Spring Boot backend. The backend connects to an Amazon RDS MySQL database.
+
+### Structure
+
+The application is hosted on an AWS EC2 instance running two Docker containers: a frontend and a backend.
+
+- The frontend container uses Nginx to serve the React application. Users access the site through an HTTPS entry point, which forwards requests to the frontend. Nginx forwards requests beginning with `/api` to the backend over a private Docker network.
+
+- The backend container runs the Spring Boot application and handles authentication, application logic, and database operations. Its port 8080 is available within the Docker network and is not exposed directly to the internet.
+
+### Updating the Application
+
+From the project directory on EC2:
+
+```bash
+git switch main
+git pull --ff-only origin main
+
+sudo docker compose --env-file .env.aws -f compose.aws.yaml up -d --build
+```
+
+Check service status and backend logs:
+
+```bash
+sudo docker compose --env-file .env.aws -f compose.aws.yaml ps
+sudo docker compose --env-file .env.aws -f compose.aws.yaml logs --tail=100 backend
+```
+
+The frontend starts after the backend passes its health check.
+
+### Database Changes
+
+RDS is managed separately from the application containers. Rebuilding containers does not apply changes from `schema.sql` to the existing database.
+
+- Apply required database migrations before starting a version that depends on them.
 
 
 ## Team and Roles
@@ -97,41 +134,3 @@ Done means that the snippet of code that was submitted for reviewed has been che
 - Freelancers
 - Game Jam Hosts
 
-
-## Resource posts
-
-Logged-in users can select **Create a post** on Resources to open `/resources/manage`,
-view their posts, and create a resource at `/resources/new`. Each published post has
-an ID-based URL (`/resources/{id}`) stored in `SiteLink`. Only its creator can edit it.
-The Home sidebar loads the current user's actual resource posts.
-
-`SiteName` stores the title, `Overview` the summary, `Tags` the pipe-delimited tags,
-and `Body` the original Markdown. `OwnerUserId` records the authenticated session user;
-clients cannot choose the owner. Markdown supports headings, subtitles, bold, italic,
-lists, quotes, code and links, with a preview. Raw HTML is rendered as text.
-
-For an existing MySQL database, run `backend/database/resource-posts-migration.sql`
-before starting the API. It adds missing `Body` and `OwnerUserId` columns and is
-safe to rerun. Select the application database first. New databases can use the
-updated `backend/database/schema.sql`. Existing external resources remain available.
-
-Run `npm run build`, `npm run lint`, and `npm run test:backend` to validate changes.
-A deployed frontend must serve `index.html` for resource URLs (SPA fallback).
-
-## Approved resource tags and expanded sample catalog
-
-The filter sidebar and resource editor load `/api/resource-tags` from `ResourceTags`.
-The catalog contains Development (100), Art & assets (100), Audio (71), Algorithms
-(70), Marketing (45), and Misc (25), plus **User Made** in its own top section.
-Each filter group starts with five tags. **Show more** reveals up to ten more at a time.
-
-User posts automatically receive **User Made** on creation and every edit. It cannot
-be removed in the editor. The API canonicalizes approved tag names and rejects
-unknown tags. Tags continue to be stored in the existing pipe-delimited `Tags`
-column. The tag catalog is the authority for selectable names.
-
-For a new database, run `backend/database/schema.sql` followed by
-`backend/database/sample-data.sql`. The sample file includes the approved catalog
-and 120 researched resources (20 per group), each tagged only with catalog values.
-It skips resource URLs and the sample account that already exist when rerun.
-`backend/database/resource-tags.sql` can also seed the tag catalog independently.
