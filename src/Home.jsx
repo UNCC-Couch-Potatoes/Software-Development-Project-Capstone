@@ -4,63 +4,6 @@ import { Link } from 'react-router-dom';
 import './style.css';
 import './home.css';
 
-const userActivity = [
-  {
-    title: 'Posted blogs', route: '/blogs',
-    items: [
-      { title: 'Building responsive enemy AI', meta: 'Draft · Updated today' },
-      { title: 'What I learned from my first game jam', meta: 'Published · 248 views' },
-    ],
-  },
-
-];
-
-const trendingBlogs = [
-  {
-    title: 'Making combat feel good without adding complexity', creator: 'Maya Chen',
-    description: 'A practical breakdown of hit pause, anticipation, sound, and readable feedback.',
-    tags: ['Game Design', 'Combat'], stat: '1.8k views', accent: 'violet',
-  },
-  {
-    title: 'A beginner-friendly guide to procedural rooms', creator: 'Theo Ramirez',
-    description: 'Build varied dungeon layouts from reusable room templates and simple rules.',
-    tags: ['Programming', 'Tutorial'], stat: '946 views', accent: 'blue',
-  },
-  {
-    title: 'How we found the visual language for Starling', creator: 'North Loop Games',
-    description: 'From early sketches to a color system that supports both mood and gameplay.',
-    tags: ['Art', 'Devlog'], stat: '723 views', accent: 'coral',
-  },
-  {
-    title: 'Writing music that reacts to the player', creator: 'Nia Brooks',
-    description: 'Layer stems and transitions to make a soundtrack respond naturally to action.',
-    tags: ['Audio', 'Music'], stat: '611 views', accent: 'green',
-  },
-];
-
-const newBlogs = [
-  {
-    title: 'Day 14: our first playable build', creator: 'Pocket Arcade',
-    description: 'The movement, camera, and first enemy encounter finally work together.',
-    tags: ['Devlog', 'Indie'], stat: '12 min ago', accent: 'green',
-  },
-  {
-    title: 'Choosing a color palette for readable levels', creator: 'Elena Park',
-    description: 'A small set of constraints that keeps environments attractive and easy to read.',
-    tags: ['Art', 'Level Design'], stat: '38 min ago', accent: 'coral',
-  },
-  {
-    title: 'My first week switching from Unity to Godot', creator: 'Jordan Bell',
-    description: 'The surprises, shortcuts, and rough edges I found while rebuilding a prototype.',
-    tags: ['Godot', 'Programming'], stat: '1 hr ago', accent: 'blue',
-  },
-  {
-    title: 'Designing quests that respect player time', creator: 'Sam Rivera',
-    description: 'How clearer goals and meaningful choices can replace filler objectives.',
-    tags: ['Narrative', 'Game Design'], stat: '2 hrs ago', accent: 'violet',
-  },
-];
-
 function useListings(path, label) {
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState(`Loading ${label}…`);
@@ -81,6 +24,19 @@ function useListings(path, label) {
 
   return { items, status };
 }
+
+const blogCard = (blog, authors) => ({
+  id: blog.blogId,
+  title: blog.blogTitle,
+  route: '/blogs',
+  creator: authors[blog.userId] || `User ${blog.userId}`,
+  description: blog.blogContent.length > 180
+    ? `${blog.blogContent.slice(0, 180).trimEnd()}…`
+    : blog.blogContent,
+  tags: blog.tags || [],
+  stat: `${blog.views ?? 0} views`,
+  date: blog.datePosted ? new Date(blog.datePosted).toLocaleDateString() : '',
+});
 
 const jamCard = (jam) => ({
   id: jam.jamId,
@@ -169,6 +125,28 @@ function DiscoveryRow({ eyebrow, title, route, items, type, status }) {
 }
 
 function Home() {
+  const { items: blogs, status: blogsStatus } = useListings('/api/blogs', 'blogs');
+  const [authors, setAuthors] = useState({});
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const userIds = [...new Set(blogs.map((blog) => blog.userId))];
+    Promise.all(userIds.map(async (userId) => {
+      try {
+        const res = await fetch(`/api/user-profiles/${userId}`, {
+          credentials: 'include', signal: controller.signal,
+        });
+        if (!res.ok) return [userId, `User ${userId}`];
+        const profile = await res.json();
+        return [userId, [profile.firstName, profile.lastName].filter(Boolean).join(' ') || `User ${userId}`];
+      } catch {
+        return [userId, `User ${userId}`];
+      }
+    })).then((entries) => {
+      if (!controller.signal.aborted) setAuthors(Object.fromEntries(entries));
+    });
+    return () => controller.abort();
+  }, [blogs]);
   const { items: jobs, status: jobsStatus } = useListings('/api/jobs', 'jobs');
   const { items: jams, status: jamsStatus } = useListings('/api/jams', 'jams');
   const [resourceMenuOpen, setResourceMenuOpen] = useState(false);
@@ -190,6 +168,12 @@ function Home() {
       .then((data) => setUser(data))
       .catch(() => setUser(null));
   }, []);
+
+  const newestBlogs = [...blogs].sort((a, b) =>
+    (Date.parse(b.datePosted) || 0) - (Date.parse(a.datePosted) || 0) || b.blogId - a.blogId);
+  const trendingBlogs = [...newestBlogs].sort((a, b) => (b.views ?? 0) - (a.views ?? 0));
+  const postedBlogs = user ? newestBlogs.filter((blog) => blog.userId === user.userId) : [];
+  const blogFeedStatus = blogsStatus || (!blogs.length ? 'No blogs posted yet.' : '');
 
   const newestJobs = [...jobs].sort((a, b) => b.jobId - a.jobId);
   const newestJams = [...jams].sort((a, b) => b.jamId - a.jamId);
@@ -258,7 +242,10 @@ function Home() {
             </div>
           </div>
           <h2 className="home-sidebar-intro">Your Work</h2>
-          {userActivity.map((group) => <ActivityGroup group={group} key={group.title} />)}
+          <ActivityGroup status={blogsStatus || (!user ? 'Loading your activity…' : postedBlogs.length ? '' : 'You haven’t posted any blogs yet.')}
+            group={{ title: 'Posted blogs', route: '/blogs', items: postedBlogs.map((blog) => ({
+              id: blog.blogId, title: blog.blogTitle, route: '/blogs', meta: `${blog.views ?? 0} views`,
+            })) }} />
           <ActivityGroup status={jamsStatus || (!user ? 'Loading your activity…' : hostedJams.length ? '' : 'You haven’t hosted any jams yet.')}
             group={{ title: 'Hosted jams', route: '/jams', items: hostedJams.map((jam) => ({
               id: jam.jamId, title: jam.jamTitle, route: `/jams/${jam.jamId}`, meta: `${jam.entrantCount ?? 0} joined`,
@@ -289,10 +276,10 @@ function Home() {
           </section>
           
 
-          <DiscoveryRow eyebrow="Popular this week" title="Trending blogs" route="/blogs"
-            items={trendingBlogs} type="blog" />
+          <DiscoveryRow eyebrow="Most viewed" title="Trending blogs" route="/blogs"
+            items={trendingBlogs.slice(0, 4).map((blog) => blogCard(blog, authors))} type="blog" status={blogFeedStatus} />
           <DiscoveryRow eyebrow="New community posts" title="New blogs" route="/blogs"
-            items={newBlogs} type="blog" />
+            items={newestBlogs.slice(0, 4).map((blog) => blogCard(blog, authors))} type="blog" status={blogFeedStatus} />
           <DiscoveryRow eyebrow="Most participants" title="Popular jams" route="/jams"
             items={popularJams.slice(0, 4).map(jamCard)} type="jam" status={jamsStatus || (!jams.length ? 'No jams posted yet.' : '')} />
           <DiscoveryRow eyebrow="Recently posted" title="New jams" route="/jams"
