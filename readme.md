@@ -1,6 +1,12 @@
 # Title: CtrlF
 website link: https://ctrlf.info/
 
+## Design Document
+
+Our full Software Design Document (architecture, database, UML diagrams, and REST API) is here:
+
+📄 [Design.pdf](docs/Design.pdf)
+
 ## Local Development with Docker
 
 Install and start Docker Desktop (or Docker Engine with the Compose plugin).
