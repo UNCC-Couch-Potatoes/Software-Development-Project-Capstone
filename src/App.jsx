@@ -12,6 +12,7 @@ import Jobs from './Jobs';
 import Profile from './Profile';
 import Resources from './Resources';
 import Register from './Register';
+import BlogsContextProvider from './BlogPage/BlogsContextProvider.jsx';
 import { ResourceManager, ResourceEditor, ResourcePage } from './ResourcePosts';
 
 function App() {
@@ -25,7 +26,7 @@ function App() {
         {/* Protected pages: require login */}
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Home />} />
-          <Route path="/blogs" element={<Blogs />} />
+          <Route path="/blogs" element={<BlogsContextProvider><Blogs /></BlogsContextProvider>} />
           <Route path="/jams" element={<Jams />} />
           <Route path="/jams/:id" element={<JamPage />} />
           <Route path="/collabs/:id" element={<CollabPage />} />

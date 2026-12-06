@@ -87,6 +87,12 @@
   white-space: nowrap;
 }
 
+/*Feed Tab*/
+#feed-tab { 
+  display: flex;
+  justify-content: space-around;
+}
+
 /* Sidebar fits its content */
 .blog-sidebar {
   max-height: none;

@@ -16,6 +16,7 @@ function BlogsContextProvider({ children }) {
     const [saving, setSaving] = useState(false);
     const [userId, setUserId] = useState(null);
     const [filterId, setFilterId] = useState(-1);
+    const [feedType, setFeedType] = useState(0);
     const savingRef = useRef(false);
     const createdBlogs = useRef(new Map());
 
@@ -229,10 +230,38 @@ function BlogsContextProvider({ children }) {
         }
     }
 
+    function setFeedToAll() { 
+        console.log("Setting feed to all");
+        if (feedType != 0) {
+            //All is 0
+            setFeedType(0);
+            setFilterId(-1);
+        }
+    }
+
+    function setFeedToFollowing(){
+        console.log("Setting feed to following");
+        if (feedType != 1) {
+            //Following is 1
+            setFeedType(1);
+            setFilterId(-1);
+        }
+    }
+
+    function setFeedToMyPosts(){
+        console.log("Setting feed to my Posts");
+        if (feedType != 2) {
+            //My Posts is 2
+            setFeedType(2);
+            setFilterId(-1);
+        }
+    }
+
     return (
         <BlogsContext.Provider value={{ blogs, following,
             saveBlog, updateBlog, deleteBlog, followUser, unfollowUser, 
-            filterId, setFilterId, loadingFollowing, setLoadingFollowing, loading, loadError, saving, userId}}>
+            filterId, setFilterId, feedType, setFeedToAll, setFeedToFollowing, setFeedToMyPosts,
+            loadingFollowing, setLoadingFollowing, loading, loadError, saving, userId}}>
             {children}
         </BlogsContext.Provider>
     );

@@ -5,16 +5,17 @@ import PostList from './BlogPageComponents/PostList.jsx';
 import FollowingList from './BlogPageComponents/FollowingList.jsx';
 import './Blogs.css';
 import CreateBlog from './CreateBlog.jsx';
-import BlogsContextProvider from './BlogsContextProvider.jsx';
+import { useBlogs } from './BlogsContext.js';
 
 function Blogs() {
     const [createPostVisible, setCreatePostVisible] = useState(false);
+    const {setFeedToAll, setFeedToFollowing, setFeedToMyPosts} = useBlogs();
 
     const showCreatePost = () => setCreatePostVisible(true);
     const hideCreatePost = () => setCreatePostVisible(false);
 
     return (
-        <BlogsContextProvider>
+        <div>
             <div id="navbar">
                 <Link to="/">Home</Link>
                 <Link to="/Blogs">Blogs</Link>
@@ -40,7 +41,11 @@ function Blogs() {
                         + Write a post
                     </button>
                 </header>
-
+                <div id="feed-tab"> 
+                    <button type="button" onClick={setFeedToAll}>All</button>
+                    <button type="button" onClick={setFeedToFollowing}>Following</button>
+                    <button type="button" onClick={setFeedToMyPosts}>My Posts</button>
+                </div>
                 <div id="blog-page">
                     <aside className="blog-sidebar">
                         <h2>Following</h2>
@@ -53,7 +58,7 @@ function Blogs() {
                     </main>
                 </div>
             </div>
-        </BlogsContextProvider>
+        </div>
     );
 }
 
