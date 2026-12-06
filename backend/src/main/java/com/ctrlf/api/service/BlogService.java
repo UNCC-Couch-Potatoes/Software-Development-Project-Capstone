@@ -16,6 +16,7 @@ import com.ctrlf.api.entity.Blog;
 import com.ctrlf.api.repository.BlogRepository;
 import com.ctrlf.api.repository.CommentRepository;
 import com.ctrlf.api.repository.CommentThreadRepository;
+import com.ctrlf.api.dto.DelimitedValues;
 
 
 @Service
@@ -47,14 +48,15 @@ public class BlogService {
 
     public BlogResponse create(Long userId, BlogRequest body) {
         //No likes currently as the feature does not work with current database.
-        Blog blog = new Blog(cleanTitle(body.blogTitle()),
-            cleanContent(body.blogContent()),
-            LocalDateTime.ofInstant(body.datePosted(), ZoneOffset.UTC),
-            "",
+        Blog blog = new Blog(cleanTitle(body.blogTitle()), //Title
+            cleanContent(body.blogContent()), //Content
+            LocalDateTime.ofInstant(body.datePosted(), ZoneOffset.UTC), //Date time
+            DelimitedValues.join(body.tags()), //Tags
             0, 
             0, 
             userId
         );
+        
         Blog saved = repository.save(blog);
         notifications.postPublished(userId, saved.getBlogTitle(), "/blogs");
         return BlogResponse.from(saved);
@@ -109,5 +111,12 @@ public class BlogService {
         return newContent;
     }
 
-    
+    // private String tagsListToString(List<String> tagsList) { 
+    //     String tagString = "";
+    //     for (String tag : tagsList) {
+    //         tagString.concat(tag.trim() + ",");
+    //     }
+
+    //     return tagString;
+    // }
 }

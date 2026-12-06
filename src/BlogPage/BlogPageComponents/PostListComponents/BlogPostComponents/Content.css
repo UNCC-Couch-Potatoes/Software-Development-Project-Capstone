@@ -4,6 +4,24 @@
 
 .Header{
     overflow-wrap: break-word;    
+    margin-bottom: 4px;
+}
+
+.tagsDisplay{
+    display: flex;
+    justify-content: flex-start;
+    gap: 4px;
+    margin: 0px;
+    flex-wrap: wrap;
+}
+
+.tagItem{
+    background: rgb(87, 73, 135);
+    padding: 2px 4px;
+    margin-top: 0px;
+    margin-bottom: 8px;
+    font-size: x-small;
+    text-overflow: ellipsis;
 }
 
 .BlogParagraph{

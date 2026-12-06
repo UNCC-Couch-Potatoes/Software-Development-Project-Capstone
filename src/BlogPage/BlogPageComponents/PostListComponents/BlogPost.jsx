@@ -15,6 +15,7 @@ function BlogPost({post}) {
   const date = post.datePosted;
   
   const header = post?.blogTitle || '';
+  const tags = post?.tags || [];
   const content = post?.blogContent || '';
 
   //console.log(post.userId)
@@ -63,6 +64,7 @@ function BlogPost({post}) {
             <Content 
               className ="Content"
               header = {header}
+              tags = {tags}
               content = {content}
             />
             <ActionBar 

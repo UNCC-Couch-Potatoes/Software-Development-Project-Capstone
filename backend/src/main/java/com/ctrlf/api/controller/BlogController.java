@@ -45,6 +45,7 @@ public class BlogController {
             .map(blog -> Map.<String, Object>of(
                 "blogId", blog.getBlogId(),
                 "blogTitle", blog.getBlogTitle(),
+                "tags", blog.getTags(),
                 "blogContent", blog.getBlogContent(),
                 "datePosted", blog.getDatePosted(),
                 "userId", blog.getUserId()))

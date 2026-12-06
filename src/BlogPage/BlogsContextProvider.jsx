@@ -136,12 +136,13 @@ function BlogsContextProvider({ children }) {
         }
     }
 
-    async function saveBlog({ blogTitle, blogContent }) {
+    async function saveBlog({ blogTitle, blogContent, tags }) {
         if (savingRef.current) throw new Error('A post is already being saved.');
         const body = {
             blogTitle: String(blogTitle || '').trim(),
             blogContent: String(blogContent || '').trim(),
             datePosted: new Date().toISOString(),
+            tags: tags,
             userId: userId
         };
 

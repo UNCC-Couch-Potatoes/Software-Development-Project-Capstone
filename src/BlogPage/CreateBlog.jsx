@@ -13,8 +13,12 @@ function CreateBlog({closeCreateBlog}) {
         const data = new FormData(e.currentTarget);
         const body = {
             blogTitle: String(data.get('title') || '').trim(),
-            blogContent: String(data.get('content') || '').trim()
+            blogContent: String(data.get('content') || '').trim(),
+            tags : data.get('tags').split(',')
+                        .map((tag) => tag.trim())
+                        .filter(Boolean)
         };
+        
         if (!body.blogTitle || !body.blogContent) {
             setFormError('Please fill out all fields.');
             return;
@@ -53,6 +57,14 @@ function CreateBlog({closeCreateBlog}) {
                             disabled={saving}
                             minLength={1}
                             maxLength={50}
+                        />
+                    </label>
+                    <label>
+                        <input
+                            type="text"
+                            name="tags"
+                            placeholder="Tags, Seperate with commas"
+                            disabled={saving}
                         />
                     </label>
                     <label>
