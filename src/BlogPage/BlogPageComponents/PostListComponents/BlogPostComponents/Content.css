@@ -17,11 +17,12 @@
 
 .tagItem{
     background: rgb(87, 73, 135);
-    padding: 2px 4px;
+    padding: 4px 6px;
     margin-top: 0px;
     margin-bottom: 8px;
     font-size: x-small;
     text-overflow: ellipsis;
+    border-radius: 20px;
 }
 
 .BlogParagraph{

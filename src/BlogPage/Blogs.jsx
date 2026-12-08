@@ -6,6 +6,7 @@ import FollowingList from './BlogPageComponents/FollowingList.jsx';
 import './Blogs.css';
 import CreateBlog from './CreateBlog.jsx';
 import { useBlogs } from './BlogsContext.js';
+import SearchBar from './SearchBar.jsx';
 
 function Blogs() {
     const [createPostVisible, setCreatePostVisible] = useState(false);
@@ -46,6 +47,9 @@ function Blogs() {
                     <button type="button" onClick={setFeedToFollowing}>Following</button>
                     <button type="button" onClick={setFeedToMyPosts}>My Posts</button>
                 </div>
+                
+                <SearchBar/>
+
                 <div id="blog-page">
                     <aside className="blog-sidebar">
                         <h2>Following</h2>

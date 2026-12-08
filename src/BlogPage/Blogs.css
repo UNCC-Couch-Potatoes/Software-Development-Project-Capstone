@@ -98,6 +98,7 @@
   max-height: none;
   overflow: visible;
 }
+
 input.button:hover {
   background: #555b66;
 }

@@ -9,6 +9,7 @@ async function responseError(res, fallback) {
 
 function BlogsContextProvider({ children }) {
     const [blogs, setBlogs] = useState([]);
+    const [tags, setTags] = useState([]);
     const [following, setFollowing] = useState([]);
     const [loadingFollowing, setLoadingFollowing] = useState(true);
     const [loading, setLoading] = useState(true);
@@ -17,8 +18,22 @@ function BlogsContextProvider({ children }) {
     const [userId, setUserId] = useState(null);
     const [filterId, setFilterId] = useState(-1);
     const [feedType, setFeedType] = useState(0);
+    const [blogSearchString, setBlogSearchString] = useState("");
+    const [tagsSearchList, setTagsSearchList] = useState([]);
     const savingRef = useRef(false);
     const createdBlogs = useRef(new Map());
+
+    
+    function addTagToList(tag) {
+        if (!tags.includes(tag)){
+            console.log(tag + " is added to tag list");
+            setTags((current) => current.concat(tag));
+            console.log(tags);
+        }
+        else {
+            //console.log(tag + " is already in list.")
+        }
+    }
 
     //Make a call to set the current user id, no user id it is set to null
     useEffect(() => {
@@ -44,6 +59,20 @@ function BlogsContextProvider({ children }) {
                     const merged = new Map(data.map((blog) => [blog.blogId, blog]));
                     createdBlogs.current.forEach((blog, id) => merged.set(id, blog));
                     setBlogs([...merged.values()].sort((a, b) => b.blogId - a.blogId));
+                    //Set tags
+                    const tagsAdding = [];
+                    merged.forEach((blog) => blog.tags.forEach((tag) => { 
+                        if (!tagsAdding.includes(tag)){
+                            console.log(tag + " is added to tag list");
+                            tagsAdding.push(tag);
+                            console.log(tagsAdding);
+                        }
+                        else { 
+                            console.log(tag + " is already in list.")
+                        }
+                    }));
+
+                    setTags(tagsAdding);
                 }
             } catch (err) {
                 if (!controller.signal.aborted) setLoadError(err.message);
@@ -163,6 +192,10 @@ function BlogsContextProvider({ children }) {
             const newBlog = await res.json();
             createdBlogs.current.set(newBlog.blogId, newBlog);
             setBlogs((current) => [newBlog, ...current.filter((blog) => blog.blogId !== newBlog.blogId)]);
+
+            //Set tags
+            blogs.forEach((blog) => blog.tags.forEach((tag) => addTagToList(tag)));
+            
             return newBlog;
         } catch (err) {
             if (err.message === 'Failed to fetch') {
@@ -175,11 +208,12 @@ function BlogsContextProvider({ children }) {
         }
     }
 
-    async function updateBlog({ blogId, blogTitle, blogContent }) {
+    async function updateBlog({ blogId, blogTitle, blogContent, tags }) {
         if (savingRef.current) throw new Error('A post is already being saved.');
         const body = {
             blogTitle: String(blogTitle || '').trim(),
             blogContent: String(blogContent || '').trim(),
+            tags: tags,
             userId: userId
         };
 
@@ -200,6 +234,10 @@ function BlogsContextProvider({ children }) {
             const newBlog = await res.json();
             createdBlogs.current.set(newBlog.blogId, newBlog);
             setBlogs((current) => [newBlog, ...current.filter((blog) => blog.blogId !== newBlog.blogId)]);
+
+            //Set tags
+            newBlog.tags.forEach((tag) => addTagToList(tag));
+            
             return newBlog;
         } catch (err) {
             if (err.message === 'Failed to fetch') {
@@ -222,6 +260,32 @@ function BlogsContextProvider({ children }) {
             if (!res.ok) throw new Error(await responseError(res, 'Unable to delete post'));
             createdBlogs.current.delete(blogId);
             setBlogs((current) => current.filter((blog) => blog.blogId !== blogId));
+
+        }
+        catch (err) {
+            if (err.message === 'Failed to fetch') {
+                throw new Error('Unable to reach the server. Please try again.');
+            }
+            throw err;
+        }
+    }
+
+    
+    async function addView(blogId){
+        try {
+            const res = await fetch(`/api/blogs/${blogId}/view`, {
+                method: 'POST',
+                credentials: 'include'
+            });
+            if (!res.ok) throw new Error(await responseError(res, 'Unable to give post view'));
+            
+            //Update blog to have a view.
+            let updatedBlog = blogs.find((blog) => blog.blogId === blogId);
+            updatedBlog.views += 1;
+
+            let changedBlogs = blogs;
+            changedBlogs.splice(blogId, 1, updatedBlog)
+            setBlogs(changedBlogs);
         }
         catch (err) {
             if (err.message === 'Failed to fetch') {
@@ -260,8 +324,9 @@ function BlogsContextProvider({ children }) {
 
     return (
         <BlogsContext.Provider value={{ blogs, following,
-            saveBlog, updateBlog, deleteBlog, followUser, unfollowUser, 
-            filterId, setFilterId, feedType, setFeedToAll, setFeedToFollowing, setFeedToMyPosts,
+            saveBlog, updateBlog, deleteBlog, addView, tags, followUser, unfollowUser, 
+            filterId, setFilterId, tagsSearchList, setTagsSearchList, blogSearchString, setBlogSearchString,
+            feedType, setFeedToAll, setFeedToFollowing, setFeedToMyPosts,
             loadingFollowing, setLoadingFollowing, loading, loadError, saving, userId}}>
             {children}
         </BlogsContext.Provider>

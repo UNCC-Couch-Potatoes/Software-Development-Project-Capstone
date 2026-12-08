@@ -4,11 +4,15 @@ import Content from './BlogPostComponents/Content.jsx';
 import ActionBar from './BlogPostComponents/ActionBar.jsx';
 import './BlogPost.css';
 import { useEffect, useState } from 'react';
+import BlogPostDetailView from './BlogPostDetailView.jsx';
+import PopUpContainer from '../../PopUpContainer.jsx';
+import { useBlogs } from '../../BlogsContext.js';
 
 
 function BlogPost({post}) {  
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const {addView} = useBlogs();
 
   const [name, setName] = useState(post ? `User ${post.userId}` : '');
   const [pfpSource, setPfpSource] = useState("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ddd'/%3E%3Ccircle cx='32' cy='23' r='12' fill='%23888'/%3E%3Cpath d='M8 64a24 24 0 0148 0' fill='%23888'/%3E%3C/svg%3E");
@@ -18,6 +22,19 @@ function BlogPost({post}) {
   const tags = post?.tags || [];
   const content = post?.blogContent || '';
 
+  //Used for detailed view 
+  const [detailedViewOpen, setDetailedViewOpen] = useState(false);
+
+  function openDetailedView() {
+    setDetailedViewOpen(true);
+    //Add a view to the post
+    //API Call time!
+    addView(post.blogId);
+  }
+
+  function closeDetailedView() {
+    setDetailedViewOpen(false);
+  }
   //console.log(post.userId)
   //console.log(date);
 
@@ -50,35 +67,44 @@ function BlogPost({post}) {
   }, []);
 
   return (
-    <div className='Post'>
-        {post != null && !loading ? (
-          <>
-            <Top
-              className="Top"
-              blogId = {post.blogId}
-              userId = {post.userId}
-              author = {name}
-              date = {date}
-              pfpSource = {pfpSource}
-            />
-            <Content 
-              className ="Content"
-              header = {header}
-              tags = {tags}
-              content = {content}
-            />
-            <ActionBar 
-              className = "ActionBar" 
-              postData = {post}
-            />
-          </>
-        ) :
-        ( 
-          <>
-            <p>NO CONTENT!</p>
-          </>
-        )
-      }
+    <div>
+      <div className='Post'>
+          {post != null && !loading ? (
+            <div>
+              <Top
+                className="Top"
+                blogId = {post.blogId}
+                userId = {post.userId}
+                author = {name}
+                date = {date}
+                pfpSource = {pfpSource}
+              />
+              <Content 
+                clickFunction = {openDetailedView}
+                className ="Content"
+                header = {header}
+                tags = {tags}
+                content = {content}
+              />
+              <ActionBar 
+                className = "ActionBar" 
+                postData = {post}
+              />
+            </div>
+          ) :
+          ( 
+            <>
+              <p>NO CONTENT!</p>
+            </>
+          )
+        }
+      </div>
+
+      {detailedViewOpen? (
+        <div>
+          <PopUpContainer closeFunction={closeDetailedView}/>
+          <BlogPostDetailView post={post}/>
+        </div>):(<></>)}
     </div>
   )
 }

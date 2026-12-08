@@ -29,6 +29,17 @@ public class Comment {
 
     protected Comment() {}
 
+    public Comment(String commentContent, int likes, Long userId, Long blogId) { 
+        this.commentContent = commentContent;
+        this.likes = likes;
+        this.userId = userId;
+        this.blogId = blogId;
+    }
+
+    public void update(String commentContent) { 
+        this.commentContent = commentContent;
+    }
+
     public Long getCommentId() { return commentId; }
     public String getCommentContent() { return commentContent; }
     public int getLikes() { return likes; }

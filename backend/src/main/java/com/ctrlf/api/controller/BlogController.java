@@ -47,6 +47,7 @@ public class BlogController {
                 "blogTitle", blog.getBlogTitle(),
                 "tags", blog.getTags(),
                 "blogContent", blog.getBlogContent(),
+                "views", blog.getViews(),
                 "datePosted", blog.getDatePosted(),
                 "userId", blog.getUserId()))
             .toList();
@@ -70,6 +71,13 @@ public class BlogController {
     @ResponseStatus(HttpStatus.CREATED)
     public BlogResponse create(@RequestBody BlogRequest body, HttpServletRequest request) {
         return service.create(currentUser(request), body);
+    }
+
+    @PostMapping("/{id}/view")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void addView(@PathVariable Long id,
+            HttpServletRequest request) {
+        service.addView(id, currentUser(request));
     }
 
     @PutMapping("/{id}")

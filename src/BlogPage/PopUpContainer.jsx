@@ -5,7 +5,7 @@ import { useBlogs } from './BlogsContext';
 function PopUpContainer({closeFunction}) {
     const { saveBlog, saving } = useBlogs();
     return (
-        <div className="pop-up-container" onClick={() => { if (!saving) closeFunction(); }}></div>
+        <div className="pop-up-container" onClick={closeFunction}></div>
     )
 }
 

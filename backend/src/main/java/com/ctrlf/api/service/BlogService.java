@@ -93,6 +93,10 @@ public class BlogService {
         return BlogResponse.from(saved);
     }
 
+    public void addView(Long id, Long userId){
+        repository.addView(id);
+    }
+
     private String cleanTitle(String title) {
        String newTitle = title == null || title == null ? "" : title.trim();
         if (newTitle.isEmpty() || newTitle.length() > 50) {

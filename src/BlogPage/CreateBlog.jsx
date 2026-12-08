@@ -14,8 +14,8 @@ function CreateBlog({closeCreateBlog}) {
         const body = {
             blogTitle: String(data.get('title') || '').trim(),
             blogContent: String(data.get('content') || '').trim(),
-            tags : data.get('tags').split(',')
-                        .map((tag) => tag.trim())
+            tags : data.get('tags')||''.split(',')
+                        .map((tag) => tag.trim().toLowerCase())
                         .filter(Boolean)
         };
         

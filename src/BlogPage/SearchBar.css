@@ -1,0 +1,57 @@
+#searchBarContainer{ 
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 80%;
+}
+
+#post-search { 
+    width: 100%
+}
+
+#tag-search { 
+    anchor-name: --tag-search-bar;
+    width: 200px;
+}
+
+#found-tags{
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    position-anchor: --tag-search-bar;
+    top: anchor(bottom);
+    left: anchor(left);
+    overflow-x: scroll;
+
+    height: fit-content;
+    
+    max-width: anchor-size(--tag-search-bar width);
+    max-height: 100px;
+}
+
+.addATagChip{
+    text-align: left;
+    max-width: inherit;
+    text-overflow: ellipsis;
+}
+
+#tag-chip-list{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tagChip {
+    background: rgb(87, 73, 135);
+    border-radius: 20px;
+    padding: 4px 6px;
+    margin-top: 0px;
+    margin-bottom: 8px;
+    font-size: x-small;
+    text-overflow: ellipsis;
+}
+
+.tagChip:hover{ 
+    background: rgb(128, 94, 174);
+}

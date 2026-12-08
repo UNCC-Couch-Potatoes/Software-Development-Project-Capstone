@@ -1,7 +1,7 @@
 
 #blog-creation {
     z-index: 10001;
-    position:absolute;
+    position:fixed;
     border-radius: 10px;
 
     margin: 60px auto auto auto;
