@@ -2,6 +2,7 @@ import React from 'react';
 import BlogPost from './PostListComponents/BlogPost.jsx';
 import './PostList.css';
 import { useBlogs } from '../BlogsContext.js';
+import BlogPostContextProvider from './PostListComponents/BlogPostContextProvider.jsx';
 
 
 function PostList({
@@ -92,9 +93,11 @@ function PostList({
       {/* Populate with posts and ID */}
       {filterId === -1? postsData.map((post) => compliesWithFeedType(post) && compliesWithSearch(post)?(
           <div className='postListing' key={post.blogId}>
-            <BlogPost 
-              post = {post}
-            />
+            <BlogPostContextProvider>
+              <BlogPost 
+                post = {post}
+              />
+            </BlogPostContextProvider>
           </div>
         ):(<></>))
         :

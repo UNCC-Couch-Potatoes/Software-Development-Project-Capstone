@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import Top from './BlogPostComponents/Top.jsx';
 import Content from './BlogPostComponents/Content.jsx';
 import ActionBar from './BlogPostComponents/ActionBar.jsx';
@@ -7,12 +7,15 @@ import { useEffect, useState } from 'react';
 import BlogPostDetailView from './BlogPostDetailView.jsx';
 import PopUpContainer from '../../PopUpContainer.jsx';
 import { useBlogs } from '../../BlogsContext.js';
+import { BlogPostContext } from './BlogPostContextProvider.jsx';
 
 
 function BlogPost({post}) {  
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const {addView} = useBlogs();
+  const {setBlogIdAndGetInfo} = useContext(BlogPostContext);
+  setBlogIdAndGetInfo(post.blogId);
 
   const [name, setName] = useState(post ? `User ${post.userId}` : '');
   const [pfpSource, setPfpSource] = useState("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ddd'/%3E%3Ccircle cx='32' cy='23' r='12' fill='%23888'/%3E%3Cpath d='M8 64a24 24 0 0148 0' fill='%23888'/%3E%3C/svg%3E");

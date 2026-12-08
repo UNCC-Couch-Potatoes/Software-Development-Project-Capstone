@@ -36,7 +36,7 @@ public class CommentService {
         Comment comment = new Comment(
             cleanContent(body.commentContent()), //Content
             0, //Likes
-            body.userId(),
+            userId,
             body.blogId()
         );
         

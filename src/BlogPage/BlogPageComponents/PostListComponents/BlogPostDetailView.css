@@ -4,7 +4,7 @@
     border: 1px solid #9999b0;
     border-radius: 20px;
     width: 80vw;
-    height: fit-content;
+    
     position: fixed;
     margin: 60px auto auto auto;
     padding: 20px;
@@ -12,4 +12,6 @@
     right: 0;
     bottom: 0;
     left: 0;
+
+    overflow-y: auto;
 }

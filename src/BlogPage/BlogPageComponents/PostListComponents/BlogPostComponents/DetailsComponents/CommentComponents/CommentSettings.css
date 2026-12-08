@@ -1,0 +1,123 @@
+.settingsContainer{
+    anchor-scope: --settings-button;
+    display: flex;
+}
+
+.settingsButton {
+    anchor-name: --settings-button;
+    background:url("../CommentPostImages/gearIcon.png");
+    background-size: cover;
+    border: none;
+    border-radius: 100%;
+    object-fit:scale-down;
+    width: 40px;
+    height: 40px;
+    /*background: #41414e;*/
+    color: white;
+}
+
+.settingsButton:active {
+    animation-duration: 1s;
+    animation-name: gear-spin;
+    animation-iteration-count: 1;
+    animation-direction: normal;
+}
+
+@keyframes gear-spin {
+   /* 0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }*/
+}
+
+#settingsMenu {
+    position: absolute;
+    position-anchor: --settings-button;
+    inset-block-start: anchor(bottom);
+    inset-inline-start: anchor(left);
+    background-color: #302c35;
+    color: white;
+    border: 1px solid #5c5f72;
+    border-radius: 5px;
+    padding: 10px;
+
+    text-align: center;
+    display:flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#deleteConfirmation, #editPost{
+    z-index: 10001;
+    position:fixed;
+    border-radius: 10px;
+
+    margin: 60px auto auto auto;
+    padding: 20px;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 900px;
+    height: fit-content;
+    background-color:  #262630;
+    border: 2px solid #9999b0;
+}
+
+#deleteChoices{
+    display: flex;
+    justify-content: space-around;
+}
+
+#deleteChoices input { 
+    font-size: large;
+}
+
+
+.HeaderBar {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    color:#c9c5ff;
+}
+
+#comment-submit {
+    height: fit-content;
+    font-size:large;
+    padding: 20px 30px;
+}
+
+#comment-submit:hover {
+    background-color: rgb(77, 77, 118);
+    color: white;
+}
+
+.comment-form {
+    display: flex;
+    flex-direction:column;
+    align-items: left;
+}   
+
+.comment-form label {
+    margin: 10px;
+}
+
+.comment-form label * {
+    font-size: 60px;
+    background-color:  #2b2b35;
+    color: #ffffff;
+    border: 2px solid #9999b0;
+}
+
+.comment-form label textarea {
+    scrollbar-color: #594e6c #37374200;
+    field-sizing:content;
+    width: 100%;
+    font-size: 30px;
+    min-height: 200px;
+    height:fit-content;
+    max-height: 60vh;
+    overflow-y:scroll;
+    resize:none;
+    font-family:  Inter, sans-serif;
+}

@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import './BlogPostDetailView.css'
 import Top from './BlogPostComponents/Top.jsx';
 import Content from './BlogPostComponents/Content.jsx';
 import ActionBar from './BlogPostComponents/ActionBar.jsx';
+import { BlogPostContext } from './BlogPostContextProvider.jsx';
+import Comment from './BlogPostComponents/DetailsComponents/Comment.jsx';
 
 function BlogPostDetailView({post}) {
-    const [loading, setLoading] = useState(true);
+    const [loadinguser, setLoadingUser] = useState(true);
     const [loadError, setLoadError] = useState('');
 
     const [name, setName] = useState(post ? `User ${post.userId}` : '');
@@ -16,6 +18,33 @@ function BlogPostDetailView({post}) {
     const tags = post?.tags || [];
     const content = post?.blogContent || '';
 
+    const {comments, saveComment, saving, loading} = useContext(BlogPostContext);
+
+    console.log(comments);
+
+    //Comment Submission Handling
+    const [formError, setFormError] = useState('');
+
+    async function handleSubmit(e) {
+        e.preventDefault();
+        if (saving) return;
+        const data = new FormData(e.currentTarget);
+        const body = {
+            commentContent: String(data.get('content') || '').trim()
+        };
+        
+        if (!body.commentContent) {
+            setFormError('Please fill out all fields.');
+            return;
+        }
+        setFormError('');
+        try {
+            await saveComment(body);
+        } catch (err) {
+            setFormError(err.message === 'Failed to fetch'
+                ? 'Unable to reach the server. Please try again.' : err.message);
+        }
+    }
     
     console.log("opening post with title " + header);
     //Get User Data for this post 
@@ -40,7 +69,7 @@ function BlogPostDetailView({post}) {
                 if (!controller.signal.aborted) setLoadError(err.message);
                 console.log("ERROR LOADING" + loadError);
             } finally {
-                if (!controller.signal.aborted) setLoading(false);
+                if (!controller.signal.aborted) setLoadingUser(false);
             }
         }
         loadUser();
@@ -49,7 +78,7 @@ function BlogPostDetailView({post}) {
 
     return (
         <div className='postDetailedView'>
-            {!loading? (
+            {!loadinguser? (
                 <div>
                     <Top
                     className="Top"
@@ -69,6 +98,31 @@ function BlogPostDetailView({post}) {
                     className = "ActionBar" 
                     postData = {post}
                     />
+                    {!saving && !loading? (
+                        <div id="comment-section">
+                            <form id="submit-comment" onSubmit={handleSubmit}>
+                                {formError && <p role="alert">{formError}</p>}
+                                <label>
+                                    <input 
+                                        type="text" 
+                                        name="content" 
+                                        placeholder="Write a Comment" 
+                                        required
+                                        disabled={saving}
+                                        minLength={1}
+                                        maxLength={50}
+                                    />
+                                </label>
+                            </form>
+                            <div id="comment-list">
+                                {comments.map((comment) => (
+                                    <Comment comment = {comment}/>
+                                ))}
+                            </div>
+                        </div>
+                        ):
+                        (<></>)
+                    }
                 </div>
                 )
                 :
