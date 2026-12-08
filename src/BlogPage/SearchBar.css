@@ -1,13 +1,30 @@
 #searchBarContainer{ 
+    margin: 16px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    width: 80%;
+    align-items: flex-start;
+    width: 100%;
+    gap: 10px;
+}
+
+#searchBarContainer label { 
+    font-size: small;
+}
+
+#post-search-label {
+    align-self: center;
 }
 
 #post-search { 
-    width: 100%
+    height: 40px;
+    width: 80%;
+    border-radius: 5px;
+    align-self: center;
+    border-color: #8a85c9;
+    background: #2b2b35;
+    color: #f7f7fb;
 }
+
 
 #tag-search { 
     anchor-name: --tag-search-bar;
@@ -22,12 +39,12 @@
     position-anchor: --tag-search-bar;
     top: anchor(bottom);
     left: anchor(left);
-    overflow-x: scroll;
+    overflow-y: scroll;
 
     height: fit-content;
     
     max-width: anchor-size(--tag-search-bar width);
-    max-height: 100px;
+    max-height: 200px;
 }
 
 .addATagChip{
@@ -45,7 +62,7 @@
 .tagChip {
     background: rgb(87, 73, 135);
     border-radius: 20px;
-    padding: 4px 6px;
+    padding: 4px 16px;
     margin-top: 0px;
     margin-bottom: 8px;
     font-size: x-small;

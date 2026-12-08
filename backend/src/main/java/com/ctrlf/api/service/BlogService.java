@@ -88,7 +88,7 @@ public class BlogService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the person who posted this blog can delete it.");
         }
 
-        blog.update(cleanTitle(body.blogTitle()), cleanContent(body.blogContent()));
+        blog.update(cleanTitle(body.blogTitle()), cleanContent(body.blogContent()), DelimitedValues.join(body.tags()));
         Blog saved = repository.save(blog);
         return BlogResponse.from(saved);
     }

@@ -14,7 +14,7 @@ export default function Top({blogId, userId, author, date, pfpSource}) {
   function followButtonValueToUnfollow() { setFollowButtonValue("Unfollow"); }
   //const [isFollowing, setIsFollowing] = useState((following.indexOf(userId) > -1));
   //console.log("Following for User "  + userId + ": " + isFollowing);
-
+  
 
   function performFollow() { 
     console.log("performing follow for User: " + userId + ", AKA: " + author);

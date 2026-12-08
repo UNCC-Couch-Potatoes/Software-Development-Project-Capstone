@@ -2,7 +2,7 @@ import React, { useContext } from 'react'
 import { useState } from 'react';
 import './CommentSettings.css';
 
-import gearIcon from './CommentImages/gearIcon.png'
+import gearIcon from '../../BlogPostImages/gearIcon.png'
 import { BlogPostContext } from '../../../BlogPostContextProvider';
 import PopUpContainer from '../../../../../PopUpContainer';
 

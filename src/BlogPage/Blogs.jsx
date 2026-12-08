@@ -10,7 +10,7 @@ import SearchBar from './SearchBar.jsx';
 
 function Blogs() {
     const [createPostVisible, setCreatePostVisible] = useState(false);
-    const {setFeedToAll, setFeedToFollowing, setFeedToMyPosts} = useBlogs();
+    const {feedType, setFeedToAll, setFeedToFollowing, setFeedToMyPosts} = useBlogs();
 
     const showCreatePost = () => setCreatePostVisible(true);
     const hideCreatePost = () => setCreatePostVisible(false);
@@ -43,9 +43,9 @@ function Blogs() {
                     </button>
                 </header>
                 <div id="feed-tab"> 
-                    <button type="button" onClick={setFeedToAll}>All</button>
-                    <button type="button" onClick={setFeedToFollowing}>Following</button>
-                    <button type="button" onClick={setFeedToMyPosts}>My Posts</button>
+                    <button type="button" className = {feedType === 0? "selectedFeed":"unselectedFeed"} onClick={setFeedToAll}>All</button>
+                    <button type="button" className = {feedType === 1? "selectedFeed":"unselectedFeed"} onClick={setFeedToFollowing}>Following</button>
+                    <button type="button" className = {feedType === 2? "selectedFeed":"unselectedFeed"} onClick={setFeedToMyPosts}>My Posts</button>
                 </div>
                 
                 <SearchBar/>

@@ -9,7 +9,6 @@ async function responseError(res, fallback) {
 
 function BlogsContextProvider({ children }) {
     const [blogs, setBlogs] = useState([]);
-    const [tags, setTags] = useState([]);
     const [following, setFollowing] = useState([]);
     const [loadingFollowing, setLoadingFollowing] = useState(true);
     const [loading, setLoading] = useState(true);
@@ -20,20 +19,18 @@ function BlogsContextProvider({ children }) {
     const [feedType, setFeedType] = useState(0);
     const [blogSearchString, setBlogSearchString] = useState("");
     const [tagsSearchList, setTagsSearchList] = useState([]);
+    const [searchChange, setSearchChange] = useState(false);
+
+    function acknowledgeSearchChange() { 
+        setSearchChange(false);
+    } 
+
+    function notifySearchChange() { 
+        setSearchChange(true);
+    }
+
     const savingRef = useRef(false);
     const createdBlogs = useRef(new Map());
-
-    
-    function addTagToList(tag) {
-        if (!tags.includes(tag)){
-            console.log(tag + " is added to tag list");
-            setTags((current) => current.concat(tag));
-            console.log(tags);
-        }
-        else {
-            //console.log(tag + " is already in list.")
-        }
-    }
 
     //Make a call to set the current user id, no user id it is set to null
     useEffect(() => {
@@ -59,20 +56,7 @@ function BlogsContextProvider({ children }) {
                     const merged = new Map(data.map((blog) => [blog.blogId, blog]));
                     createdBlogs.current.forEach((blog, id) => merged.set(id, blog));
                     setBlogs([...merged.values()].sort((a, b) => b.blogId - a.blogId));
-                    //Set tags
-                    const tagsAdding = [];
-                    merged.forEach((blog) => blog.tags.forEach((tag) => { 
-                        if (!tagsAdding.includes(tag)){
-                            console.log(tag + " is added to tag list");
-                            tagsAdding.push(tag);
-                            console.log(tagsAdding);
-                        }
-                        else { 
-                            console.log(tag + " is already in list.")
-                        }
-                    }));
 
-                    setTags(tagsAdding);
                 }
             } catch (err) {
                 if (!controller.signal.aborted) setLoadError(err.message);
@@ -192,9 +176,6 @@ function BlogsContextProvider({ children }) {
             const newBlog = await res.json();
             createdBlogs.current.set(newBlog.blogId, newBlog);
             setBlogs((current) => [newBlog, ...current.filter((blog) => blog.blogId !== newBlog.blogId)]);
-
-            //Set tags
-            blogs.forEach((blog) => blog.tags.forEach((tag) => addTagToList(tag)));
             
             return newBlog;
         } catch (err) {
@@ -234,9 +215,6 @@ function BlogsContextProvider({ children }) {
             const newBlog = await res.json();
             createdBlogs.current.set(newBlog.blogId, newBlog);
             setBlogs((current) => [newBlog, ...current.filter((blog) => blog.blogId !== newBlog.blogId)]);
-
-            //Set tags
-            newBlog.tags.forEach((tag) => addTagToList(tag));
             
             return newBlog;
         } catch (err) {
@@ -301,6 +279,7 @@ function BlogsContextProvider({ children }) {
             //All is 0
             setFeedType(0);
             setFilterId(-1);
+            notifySearchChange();
         }
     }
 
@@ -310,6 +289,7 @@ function BlogsContextProvider({ children }) {
             //Following is 1
             setFeedType(1);
             setFilterId(-1);
+            notifySearchChange();
         }
     }
 
@@ -319,13 +299,15 @@ function BlogsContextProvider({ children }) {
             //My Posts is 2
             setFeedType(2);
             setFilterId(-1);
+            notifySearchChange();
         }
     }
 
     return (
         <BlogsContext.Provider value={{ blogs, following,
-            saveBlog, updateBlog, deleteBlog, addView, tags, followUser, unfollowUser, 
+            saveBlog, updateBlog, deleteBlog, addView, followUser, unfollowUser, 
             filterId, setFilterId, tagsSearchList, setTagsSearchList, blogSearchString, setBlogSearchString,
+            searchChange, acknowledgeSearchChange, notifySearchChange,
             feedType, setFeedToAll, setFeedToFollowing, setFeedToMyPosts,
             loadingFollowing, setLoadingFollowing, loading, loadError, saving, userId}}>
             {children}

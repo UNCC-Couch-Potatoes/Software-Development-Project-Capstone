@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import BlogPost from './PostListComponents/BlogPost.jsx';
 import './PostList.css';
 import { useBlogs } from '../BlogsContext.js';
 import BlogPostContextProvider from './PostListComponents/BlogPostContextProvider.jsx';
+import loadingImg from './PostListComponents/PostListImages/loading.png'
 
 
 function PostList({
@@ -12,10 +13,16 @@ function PostList({
 
   const { userId: currentUserId, blogs: posts, following, loading, loadError, 
     filterId, feedType,
-    tagsSearchList, blogSearchString } = useBlogs();
+    tagsSearchList, blogSearchString, searchChange, acknowledgeSearchChange} = useBlogs();
   const postsData = userFiltered == null ? posts
     : posts.filter((post) => String(post.userId) === String(userFiltered));
 
+  function compliesWithFilter(post){
+    if (filterId != -1) { 
+      return post.userId == filterId;
+    }
+    else return true;
+  }
 
   function compliesWithFeedType(post) { 
     switch(feedType) { 
@@ -64,8 +71,9 @@ function PostList({
     //Return false if post doesnt match tag field
     if (tagsSearchList.length !== 0) { 
       if(post.tags) {
+        let lowerCaseTagSearchList = tagsSearchList.map((tag) => tag.toLowerCase());
         //Run a filter on each tag on this post to see if the post has the tag in the tag search list.
-        let matchingTags = post.tags.filter((tag) => tagsSearchList.includes(tag.toLowerCase()));
+        let matchingTags = post.tags.filter((tag) => lowerCaseTagSearchList.includes(tag.toLowerCase()));
         if (matchingTags.length === 0) return false;
       }
     }
@@ -91,24 +99,29 @@ function PostList({
       {loadError && <p role="alert">{loadError}</p>}
       {!loading && !loadError && postsData.length === 0 && <p>No posts yet.</p>}
       {/* Populate with posts and ID */}
-      {filterId === -1? postsData.map((post) => compliesWithFeedType(post) && compliesWithSearch(post)?(
-          <div className='postListing' key={post.blogId}>
-            <BlogPostContextProvider>
-              <BlogPost 
-                post = {post}
-              />
-            </BlogPostContextProvider>
-          </div>
-        ):(<></>))
+      {searchChange? (<img onLoad={acknowledgeSearchChange}src = {loadingImg}/>) : !loading && postsData.filter((post) =>  compliesWithFilter(post) && compliesWithFeedType(post) && compliesWithSearch(post)).length !== 0? 
+        postsData.map((post) => compliesWithFilter(post) && compliesWithFeedType(post) && compliesWithSearch(post)?(
+            <div className='postListing' key={post.blogId}>
+              <BlogPostContextProvider>
+                <BlogPost 
+                  post = {post}
+                />
+              </BlogPostContextProvider>
+            </div>
+          ):(<></>))
         :
-        //If filter is active run the posts through the filter key instead instead
-        postsData.map((post) => post.userId === filterId && compliesWithFeedType(post) && compliesWithSearch(post)? (
-          <div className='postListing' key={post.blogId}>
-            <BlogPost 
-              post = {post}
-            />
-          </div>
-        ): (<></>))}
+        //If no posts found display a message, but check the feed type and follower count, if both are empty dispay a message on following people 
+        feedType === 1 && following.length === 0? 
+        (<p>Follow someone and their posts will end up here!</p>) 
+        : 
+        feedType === 2 && posts.filter((post) => post.userId === currentUserId).length === 0? 
+        (<p>Make a post and you'll find it here!</p>)
+        :
+        posts.length === 0?
+        (<p>There are no posts here! Likely an error on our part, check with us later</p>)
+        :
+        (<p>We looked far and wide but found no posts that match your search!</p>)
+      } 
     </div>
   )
 }

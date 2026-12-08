@@ -1,20 +1,27 @@
 import React, { useState } from 'react'
 import './SearchBar.css'
 import { useBlogs } from './BlogsContext';
+import useResourceTags from '../useResourceTags';
 
 function SearchBar() {
     const [tagsSearchChipsList, setTagsSearchChipsList] = useState([]);
     const [tagSearchString, setTagSearchString] = useState("");
-    const {tags, tagsSearchList, setTagsSearchList, setBlogSearchString} = useBlogs();
-    //console.log(tags);
+    const { tagsSearchList, setTagsSearchList, setBlogSearchString, notifySearchChange } = useBlogs();
+    //Tag Group resource
+    const { groups: tagGroups, status: tagsStatus, error: tagsError } = useResourceTags();
+    const availableTags = tagGroups
+    .filter(group => group.title !== 'User Made')
+    .flatMap(group => group.tags);
+
+    //console.log(availableTags);
     
     function updateTagsSearchChipList(search) { 
         //loop through each blog post and collect each tag, eliminate duplicates
-        //console.log(tags);
+        //console.log(availableTags);
         if (!search) setTagsSearchChipsList([]);
         else {
             let searchArr = [];
-            searchArr = tags.filter((tag) => !tagsSearchList.includes(tag) && tag.toLowerCase().includes(search.toLowerCase()));
+            searchArr = availableTags.filter((tag) => !tagsSearchList.includes(tag) && tag.toLowerCase().includes(search.toLowerCase()));
             //console.log(search);
             //console.log(searchArr);
             setTagsSearchChipsList(searchArr);
@@ -29,6 +36,7 @@ function SearchBar() {
             console.log("Success!");
             console.log(tagsSearchList.concat([tagAdding]));
             setTagsSearchList(tagsSearchList.concat([tagAdding]));
+            notifySearchChange();
         }
 
         //Reset Tag Search after adding a chip
@@ -40,12 +48,13 @@ function SearchBar() {
         //This will remove the tag string from the "tagSearch" list. Also removes the chip from the list of chip objects
         if (tagsSearchList.includes(tagRemoving)){
             setTagsSearchList(tagsSearchList.filter((tag) => tag !== tagRemoving));
+            notifySearchChange();
         }
     }
 
     return (
         <div id="searchBarContainer">
-            <label for='post-search'>Search for Blogs.</label>
+            <label id = 'post-search-label' for='post-search'>Search for Blogs.</label>
             <input
                 id = 'post-search'
                 type='search'
@@ -53,14 +62,16 @@ function SearchBar() {
                 onChange={(event) => {
                     //TODO: Update the "blogSearchString" at the BlogsContextS
                     setBlogSearchString(event.target.value);
+                    notifySearchChange();
                 }}
             />
+
+            <label for='applyTags'>Search and apply available tags</label>
             <div id="applyTags">
-                <label for='tag-search'>Search and apply tags</label>
                 <input
                     id = 'tag-search'
                     type='search'
-                    placeholder='Search for tags' 
+                    placeholder='Search for Tags' 
                     value = {tagSearchString}
                     onChange={(event) => {setTagSearchString(event.target.value); updateTagsSearchChipList(event.target.value);}}
                 />

@@ -91,7 +91,37 @@
 #feed-tab { 
   display: flex;
   justify-content: space-around;
+  margin: 16px;
 }
+
+.unselectedFeed { 
+  min-width: 100px;
+  width: 100%;
+  padding: 10px 0px;
+  border-radius: 5px;
+  background-color: #8a85c9;
+  border-color: #ada9b8;
+  color: white;
+}
+
+.unselectedFeed:hover { 
+  background-color: #4f4b7a;
+}
+
+.selectedFeed {
+  background-color: #7367fd;
+  border-color: #8a85c9;
+  min-width: 100px;
+  width: 100%;
+  padding: 10px 0px;
+  border-radius: 5px;
+  color: white;
+}
+
+.selectedFeed:hover { 
+  background-color: #4f4b7a;
+}
+
 
 /* Sidebar fits its content */
 .blog-sidebar {
