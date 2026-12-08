@@ -16,6 +16,8 @@ import com.ctrlf.api.entity.Blog;
 import com.ctrlf.api.repository.BlogRepository;
 import com.ctrlf.api.repository.CommentRepository;
 import com.ctrlf.api.repository.CommentThreadRepository;
+import com.ctrlf.api.dto.CommentResponse;
+import com.ctrlf.api.dto.CommentRequest;
 import com.ctrlf.api.dto.DelimitedValues;
 
 
@@ -44,6 +46,10 @@ public class BlogService {
                 .sorted((a, b) -> b.getBlogId().compareTo(a.getBlogId()))
                 .map(blog -> BlogResponse.from(blog))
                 .toList();
+    }
+
+    public List<CommentResponse> getComments(Long id) {
+        return commentRepository.getByBlogId(id).stream().map(CommentResponse::from).toList();
     }
 
     public BlogResponse create(Long userId, BlogRequest body) {

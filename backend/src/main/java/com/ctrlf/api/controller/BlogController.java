@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.ctrlf.api.dto.BlogRequest;
 import com.ctrlf.api.dto.BlogResponse;
+import com.ctrlf.api.dto.CommentResponse;
 import com.ctrlf.api.repository.BlogRepository;
 import com.ctrlf.api.service.BlogService;
 
@@ -56,6 +57,11 @@ public class BlogController {
     @GetMapping("/{id}")
     public ResponseEntity<BlogResponse> findById(@PathVariable Long id) {
         return ResponseEntity.of(service.findById(id));
+    }
+
+    @GetMapping("/{id}/comments")
+    public List<CommentResponse> getComments(@PathVariable long id) { 
+        return service.getComments(id);
     }
 
     // Same session check as the jobs and resources APIs

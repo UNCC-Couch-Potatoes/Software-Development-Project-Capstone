@@ -104,13 +104,14 @@ function BlogPostDetailView({post}) {
                                 {formError && <p role="alert">{formError}</p>}
                                 <label>
                                     <input 
+                                        id = 'comment-text'
                                         type="text" 
                                         name="content" 
                                         placeholder="Write a Comment" 
                                         required
                                         disabled={saving}
                                         minLength={1}
-                                        maxLength={50}
+                                        maxLength={500}
                                     />
                                 </label>
                             </form>

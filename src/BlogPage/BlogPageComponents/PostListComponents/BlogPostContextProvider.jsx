@@ -18,17 +18,16 @@ function BlogPostContextProvider(props) {
             const controller = new AbortController();
             async function loadComments() {
                 try {
-                    const res = await fetch(`/api/comments`, {
+                    const res = await fetch(`/api/blogs/${blogIdToSet}/comments`, {
                         credentials: 'include', signal: controller.signal
                     });
                     if (!res.ok) throw new Error(await responseError(res, 'Unable to load comments for blogId' + blogIdToSet));
                     const data = await res.json();
                     if (!controller.signal.aborted) {
-                        //console.log(data);
-                        const merged = new Map(data.map((comment) => [comment.commentId, comment]))
-                        console.log(merged);
+                        console.log(data);
+                        const merged = new Map(data.map((comment) => [comment.commentId, comment]));
                         createdComments.current.forEach((comment, id) => merged.set(id, comment));
-                        setComments([...merged.values()].sort((a, b) => b.commentId - a.commentId).filter((comment) => comment.blogId === blogIdToSet));
+                        setComments([...merged.values()].sort((a, b) => b.commentId - a.commentId));
                     }
                 } catch (err) {
                     if (!controller.signal.aborted) setLoadError(err.message);

@@ -28,3 +28,14 @@
 .BlogParagraph{
     overflow-wrap: break-word; 
 }
+
+.ReadMore { 
+    border-color: transparent;
+    background-color: transparent;
+    color:rgb(199, 96, 255);
+    text-decoration: underline;
+}
+
+.ReadMore:hover{
+    color:rgb(93, 61, 159);
+}
